@@ -7,7 +7,7 @@ export function Layout({ children, theme, onToggleTheme }) {
     <header className="header wrap">
       <Link to="/" className="brand"><span className="brand-mark"><Keyboard size={18}/></span><span>typeflow<span className="brand-dot">.</span></span></Link>
       <nav className="nav">
-        <NavLink to="/practice">Practice</NavLink><NavLink to="/lessons">Lessons</NavLink><NavLink to="/statistics">Statistics</NavLink><NavLink to="/about">About</NavLink>
+        <NavLink to="/practice">Practice</NavLink><NavLink to="/endless">Endless</NavLink><NavLink to="/lessons">Lessons</NavLink><NavLink to="/statistics">Statistics</NavLink><NavLink to="/about">About</NavLink>
       </nav>
       <button className="theme-toggle" onClick={onToggleTheme} aria-label="Toggle colour theme">{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button>
     </header>
