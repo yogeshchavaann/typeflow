@@ -28,6 +28,7 @@ function App() {
     <Routes>
       <Route path="/" element={<Home history={history} bestWpm={data.bestWpm} streak={streak} onComplete={onComplete}/>}/>
       <Route path="/practice" element={<Practice onComplete={onComplete}/>}/>
+      <Route path="/typing-speed-test" element={<TypingGuide/>}/>
       <Route path="/endless" element={<EndlessPractice onComplete={onComplete}/>}/>
       <Route path="/lessons" element={<Lessons onComplete={onComplete}/>}/>
       <Route path="/paragraphs" element={<Paragraphs onComplete={onComplete}/>}/>
@@ -60,6 +61,65 @@ function Home({ history, bestWpm, streak, onComplete }) {
     <SupportSection/>
   </>;
 }
+
+const guideFaqs = [
+  { q: 'What is a good typing speed?', a: 'There is no single ideal speed for everyone. A useful goal is to improve your own words per minute while keeping accuracy high. Start by recording a baseline, then compare results after regular practice.' },
+  { q: 'How is words per minute (WPM) calculated?', a: 'TypeFlow uses the common five-character word convention. It divides correctly typed characters by five, then divides by elapsed minutes. Raw WPM uses all typed characters, while the displayed WPM rewards correct characters.' },
+  { q: 'Should I focus on speed or accuracy first?', a: 'Build accuracy first. Slowing down enough to make fewer mistakes helps develop reliable movement. Increase pace gradually once you can type a passage comfortably and consistently.' },
+  { q: 'How long should I practise typing each day?', a: 'A short, focused session is a practical starting point. Try 10 to 15 minutes, take breaks when your hands feel tired, and practise regularly rather than forcing a long session.' },
+  { q: 'Do I need an account to use TypeFlow?', a: 'No. TypeFlow works without sign-up. Your practice history and preferences are stored locally in your browser, so they do not automatically sync between devices.' }
+];
+
+function TypingGuide() {
+  useEffect(() => {
+    const title = 'Free Typing Speed Test & Practice Guide | TypeFlow';
+    const description = 'Learn how typing speed and accuracy are measured, practise touch typing, build finger control and follow a simple daily routine with TypeFlow.';
+    document.title = title;
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
+    const oldDescription = meta.content;
+    meta.content = description;
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+    const oldCanonical = canonical.href;
+    canonical.href = 'https://typeflowtyping.pages.dev/typing-speed-test';
+    const schema = document.createElement('script');
+    schema.type = 'application/ld+json';
+    schema.id = 'typeflow-guide-schema';
+    schema.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: 'Typing Speed Test: A Practical Guide to WPM, Accuracy and Better Practice',
+      description,
+      mainEntityOfPage: 'https://typeflowtyping.pages.dev/typing-speed-test',
+      author: { '@type': 'Organization', name: 'TypeFlow' },
+      publisher: { '@type': 'Organization', name: 'TypeFlow' }
+    });
+    document.getElementById('typeflow-guide-schema')?.remove();
+    document.head.appendChild(schema);
+    return () => {
+      document.title = 'TypeFlow — Free Typing Practice & Speed Tests';
+      meta.content = oldDescription || 'Practise typing for free with TypeFlow. Take typing speed tests, build accuracy with focused lessons, practise endlessly and track your WPM progress. No sign-up required.';
+      canonical.href = oldCanonical || 'https://typeflowtyping.pages.dev/';
+      schema.remove();
+    };
+  }, []);
+
+  return <article className="wrap page-pad guide-page">
+    <PageIntro eyebrow="TYPEFLOW GUIDE" title="A practical guide to better typing." description="Understand your typing speed, build accuracy and develop a practice routine that makes steady improvement possible."/>
+    <div className="guide-actions"><Link to="/practice" className="button button-dark">Take a free typing test <ArrowRight size={15}/></Link><Link to="/lessons" className="text-button">Start key-by-key lessons <ArrowRight size={14}/></Link></div>
+    <div className="guide-body">
+      <section><span className="eyebrow">01 · THE BASICS</span><h2>What does typing speed mean?</h2><p>Typing speed is usually measured in words per minute, or WPM. It gives you a quick way to describe how quickly you can enter text, but speed alone does not tell the whole story. A fast result with frequent mistakes may be less useful than a slightly slower result that is accurate and consistent.</p><p>That is why it helps to track both WPM and accuracy. Use the numbers as feedback about your practice, not as a judgement of your ability.</p></section>
+      <section><span className="eyebrow">02 · HOW THE SCORE WORKS</span><h2>How is WPM calculated?</h2><p>Typing tests commonly treat five characters, including spaces, as one standard word. This makes scores more comparable even when a passage contains words of different lengths.</p><div className="guide-formula"><strong>WPM = (correct characters ÷ 5) ÷ elapsed minutes</strong><span>TypeFlow's WPM calculation uses correctly typed characters. Raw WPM counts all typed characters before accounting for mistakes.</span></div><p>Accuracy is the percentage of the characters you typed that match the passage. For example, if 95 out of 100 typed characters are correct, your accuracy is 95%. A useful practice goal is to improve consistency before trying to maximise speed.</p></section>
+      <section><span className="eyebrow">03 · TECHNIQUE</span><h2>Build a reliable typing technique</h2><ul><li><strong>Learn the home row.</strong> Rest your left fingers on A, S, D and F, and your right fingers on J, K, L and the semicolon key. Let your index fingers find the small raised marks on F and J.</li><li><strong>Use the intended fingers.</strong> Reach to nearby keys and return to the home row instead of relying on one or two fingers.</li><li><strong>Keep your eyes on the text.</strong> Looking at the screen helps you build key-location memory over time. It is fine to slow down while learning.</li><li><strong>Relax your hands.</strong> Keep your wrists comfortable, shoulders loose and keystrokes light. Stop if you feel pain or persistent discomfort.</li><li><strong>Practise punctuation and capitals.</strong> Everyday writing includes more than lowercase letters, so include numbers, punctuation and Shift-key practice.</li></ul><p>TypeFlow's <Link to="/lessons">guided lessons</Link> introduce the keyboard in small groups, from the home row to numbers and punctuation.</p></section>
+      <section><span className="eyebrow">04 · A SIMPLE ROUTINE</span><h2>A 10-minute daily typing routine</h2><ol><li><strong>Two minutes — warm up.</strong> Type a familiar, easy passage slowly and focus on relaxed movement.</li><li><strong>Three minutes — practise a weak area.</strong> Choose a key group or lesson that feels awkward. Prioritise clean keystrokes.</li><li><strong>Three minutes — type a passage.</strong> Use the <Link to="/practice">typing practice tests</Link> to work on rhythm, punctuation and accuracy.</li><li><strong>Two minutes — review.</strong> Check your WPM, accuracy and recurring errors. Decide what to focus on next time.</li></ol><p>Consistency matters more than a perfect session. If you have more time, use <Link to="/endless">Endless Practice</Link> for passage-by-passage practice without a countdown.</p></section>
+      <section><span className="eyebrow">05 · MEASURE PROGRESS</span><h2>Use your results as feedback</h2><p>Compare results from similar test lengths and passages where possible. Look for patterns across several sessions instead of reacting to one unusually high or low score. If accuracy drops when you speed up, ease back and rebuild a steady rhythm.</p><p>Your <Link to="/statistics">TypeFlow statistics</Link> show saved test history and key-level patterns in this browser. Practice records are stored locally; they are not tied to an account and do not automatically move to another device.</p></section>
+      <section className="guide-faq"><span className="eyebrow">COMMON QUESTIONS</span><h2>Typing practice FAQs</h2>{guideFaqs.map(item=><details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}</section>
+    </div>
+    <section className="guide-cta"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Make a little progress today.</h2><p>Start with one short test. Keep your focus on accuracy, and let speed follow.</p></div><Link to="/practice" className="button button-dark">Start practising <ArrowRight size={15}/></Link></section>
+  </article>;
+}
+
 function Feature({ to, icon, title, text }) { return <Link to={to} className="feature-card"><div className="feature-icon">{icon}</div><h3>{title}</h3><p>{text}</p><ArrowRight size={16} className="feature-arrow"/></Link>; }
 function PageIntro({ eyebrow, title, description }) { return <div className="page-intro"><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>; }
 function Practice({ onComplete }) { const [selected,setSelected] = useState(0); return <div className="wrap page-pad"><PageIntro eyebrow="PRACTICE" title="Make every word count." description="Choose a passage, settle in and practise at your own pace."/><div className="passage-list">{paragraphs.map((p,i)=><button key={p.title} className={'passage-card '+(selected===i?'active':'')} onClick={()=>setSelected(i)}><span className="passage-level">{p.level}</span><strong>{p.title}</strong><p>{p.text}</p></button>)}</div><TypingTest key={selected} initialText={paragraphs[selected].text} onComplete={onComplete}/></div>; }
