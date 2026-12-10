@@ -3,6 +3,7 @@ import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, ChartNoAxesCombined, Clock3, Flame, Keyboard, RotateCcw, Target, Trophy, Coffee, Download, Trash2 } from 'lucide-react';
 import { Layout } from './components/Layout';
 import TypingTest from './components/TypingTest';
+import EndlessPractice from './components/EndlessPractice';
 import StatsCards from './components/StatsCards';
 import { dailyChallenge, lessons, paragraphs } from './data/content';
 import { loadData, saveData, saveResult } from './utils/storage';
@@ -26,6 +27,7 @@ function App() {
     <Routes>
       <Route path="/" element={<Home history={history} bestWpm={data.bestWpm} streak={streak} onComplete={onComplete}/>}/>
       <Route path="/practice" element={<Practice onComplete={onComplete}/>}/>
+      <Route path="/endless" element={<EndlessPractice onComplete={onComplete}/>}/>
       <Route path="/lessons" element={<Lessons onComplete={onComplete}/>}/>
       <Route path="/paragraphs" element={<Paragraphs onComplete={onComplete}/>}/>
       <Route path="/challenges" element={<Challenge onComplete={onComplete}/>}/>
@@ -48,6 +50,7 @@ function Home({ history, bestWpm, streak, onComplete }) {
     <section className="wrap explore-section"><div className="section-heading"><div><span className="eyebrow">MAKE IT A HABIT</span><h2>A little more practice.</h2></div><Link to="/practice" className="text-button">Explore all <ArrowRight size={15}/></Link></div>
       <div className="feature-grid">
         <Feature to="/lessons" icon={<Keyboard/>} title="Key-by-key lessons" text="Build muscle memory, one row at a time."/>
+        <Feature to="/endless" icon={<Clock3/>} title="Endless practice" text="Paragraph after paragraph. No timer, just your flow."/>
         <Feature to="/paragraphs" icon={<BookOpen/>} title="Paragraph practice" text="Practise with thoughtful, real-world passages."/>
         <Feature to="/challenges" icon={<Flame/>} title="Daily challenge" text="A fresh passage to keep your fingers moving."/>
         <Feature to="/statistics" icon={<ChartNoAxesCombined/>} title="Your statistics" text="See your speed, accuracy and progress."/>
