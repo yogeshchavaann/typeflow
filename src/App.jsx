@@ -36,7 +36,7 @@ function App() {
       <Route path="/statistics" element={<Statistics history={history} bestWpm={data.bestWpm} streak={streak} weakKeys={weakKeys} onClear={() => { if (confirm('Delete all local TypeFlow history?')) setData(d => ({ ...d, history: [], bestWpm: 0 })); }} />}/>
       <Route path="/about" element={<Info title="A quieter place to get faster" text="TypeFlow is a free, distraction-free typing practice space. It is built around a simple idea: useful practice should be immediate, thoughtful and accessible. No accounts, no ads and no unnecessary noise."/>}/>
       <Route path="/privacy" element={<Info title="Privacy, by default" text="TypeFlow does not require an account and does not send typing content or test history to a server. Practice history and preferences are stored locally in this browser using localStorage. Clearing your browser's site data will remove that history. Your data does not sync between devices. The website does not include advertising or third-party analytics."/>}/>
-      <Route path="/contact" element={<Info title="Get in touch" text="Questions, ideas or feedback? Open an issue on the TypeFlow GitHub repository. We welcome thoughtful suggestions and bug reports." link="https://github.com/yogeshchavaann/typeflow" linkLabel="Visit GitHub"/>}/>
+      <Route path="/contact" element={<Info title="Get in touch" text="Questions, ideas or feedback? Send an email. I’d be happy to hear from you." link="mailto:chavanyogeshwork@gmail.com" linkLabel="Email Yogesh"/>}/>
       <Route path="*" element={<div className="wrap page-pad"><h1>Page not found</h1><Link className="text-button" to="/">Back home</Link></div>}/>
     </Routes>
   </Layout></div>;
