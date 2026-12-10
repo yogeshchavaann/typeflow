@@ -122,7 +122,104 @@ function TypingGuide() {
 
 function Feature({ to, icon, title, text }) { return <Link to={to} className="feature-card"><div className="feature-icon">{icon}</div><h3>{title}</h3><p>{text}</p><ArrowRight size={16} className="feature-arrow"/></Link>; }
 function PageIntro({ eyebrow, title, description }) { return <div className="page-intro"><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>; }
-function Practice({ onComplete }) { const [selected,setSelected] = useState(0); return <div className="wrap page-pad"><PageIntro eyebrow="PRACTICE" title="Make every word count." description="Choose a passage, settle in and practise at your own pace."/><div className="passage-list">{paragraphs.map((p,i)=><button key={p.title} className={'passage-card '+(selected===i?'active':'')} onClick={()=>setSelected(i)}><span className="passage-level">{p.level}</span><strong>{p.title}</strong><p>{p.text}</p></button>)}</div><TypingTest key={selected} initialText={paragraphs[selected].text} onComplete={onComplete}/></div>; }
+function Practice({ onComplete }) {
+  return <PassageLibrary
+    onComplete={onComplete}
+    eyebrow="PRACTICE LIBRARY"
+    title="Choose your next passage."
+    description="Explore 300 original passages. Search by topic or title, choose a difficulty, and practise at your own pace."
+  />;
+}
+
+function Paragraphs({ onComplete }) {
+  return <PassageLibrary
+    onComplete={onComplete}
+    eyebrow="PARAGRAPH LIBRARY"
+    title="Words with a little substance."
+    description="Browse 300 original passages across ten topics, from everyday science to psychology, history, economics and critical thinking."
+  />;
+}
+
+function PassageLibrary({ onComplete, eyebrow, title, description }) {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('');
+  const [level, setLevel] = useState('');
+  const [selectedId, setSelectedId] = useState(paragraphs[0]?.id || '');
+  const [page, setPage] = useState(1);
+  const pageSize = 12;
+  const categories = [...new Set(paragraphs.map(p => p.category).filter(Boolean))].sort();
+  const filtered = paragraphs.filter(p => {
+    const needle = query.trim().toLowerCase();
+    const matchesQuery = !needle || [p.id, p.title, p.category, p.text].some(value => (value || '').toLowerCase().includes(needle));
+    return matchesQuery && (!category || p.category === category) && (!level || p.level === level);
+  });
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const visible = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const selected = filtered.find(p => p.id === selectedId) || filtered[0];
+
+  return <div className="wrap page-pad passage-library">
+    <PageIntro eyebrow={eyebrow} title={title} description={description}/>
+    <section className="library-toolbar" aria-label="Filter passages">
+      <input
+        className="library-search"
+        type="search"
+        value={query}
+        onChange={e => { setQuery(e.target.value); setPage(1); }}
+        placeholder="Search titles, topics or passage IDs..."
+        aria-label="Search passages"
+      />
+      <div className="library-filters">
+        <select className="library-filter" value={level} onChange={e => { setLevel(e.target.value); setPage(1); }} aria-label="Filter by difficulty">
+          <option value="">All difficulties</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+        <select className="library-filter" value={category} onChange={e => { setCategory(e.target.value); setPage(1); }} aria-label="Filter by topic">
+          <option value="">All topics</option>
+          {categories.map(item => <option key={item} value={item}>{item}</option>)}
+        </select>
+      </div>
+      <div className="library-count">
+        <span>{filtered.length} {filtered.length === 1 ? 'passage' : 'passages'} found</span>
+        <span>·</span>
+        <span>{paragraphs.length} in the library</span>
+      </div>
+    </section>
+    {filtered.length ? <>
+      <div className="library-grid">
+        {visible.map(p => <button
+          type="button"
+          key={p.id}
+          className={'library-card' + (selected?.id === p.id ? ' active' : '')}
+          onClick={() => setSelectedId(p.id)}
+        >
+          <span className="passage-level">{p.level} · {p.category}</span>
+          <strong>{p.title}</strong>
+          <p>{p.text.length > 155 ? p.text.slice(0, 155).trimEnd() + '…' : p.text}</p>
+          <span className="library-card-meta">{p.id} <span>·</span> {p.wordCount} words</span>
+        </button>)}
+      </div>
+      <div className="library-pagination">
+        <button type="button" className="text-button" disabled={currentPage <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>← Previous</button>
+        <span>Page {currentPage} of {pageCount}</span>
+        <button type="button" className="text-button" disabled={currentPage >= pageCount} onClick={() => setPage(p => Math.min(pageCount, p + 1))}>Next →</button>
+      </div>
+      {selected && <section className="library-selected">
+        <div className="library-selected-heading">
+          <div>
+            <span className="eyebrow">{selected.id} · {selected.level} · {selected.category}</span>
+            <h2>{selected.title}</h2>
+          </div>
+          <span>{selected.wordCount} words</span>
+        </div>
+        <TypingTest key={selected.id} initialText={selected.text} title="Passage practice" onComplete={onComplete}/>
+      </section>}
+    </> : <div className="empty-state library-empty">No passages match those filters. Try a different search or clear one of the filters.</div>}
+  </div>;
+}
+
 function Lessons({ onComplete }) { const [selected,setSelected] = useState(lessons[0]); return <div className="wrap page-pad"><PageIntro eyebrow="GUIDED LEARNING" title="One key at a time." description="Start with the home row, then build confidence across the whole keyboard."/><div className="lesson-layout"><div className="lesson-list">{lessons.map(l=><button key={l.id} className={selected.id===l.id?'lesson-item active':'lesson-item'} onClick={()=>setSelected(l)}><span>{l.title}</span><small>{l.description}</small></button>)}</div><div className="lesson-detail"><span className="eyebrow">FOCUSED LESSON</span><h2>{selected.title}</h2><p>{selected.description}</p><div className="key-cloud">{[...selected.keys].map((k,i)=><kbd key={i}>{k === ' ' ? 'space' : k}</kbd>)}</div><TypingTest key={selected.id} initialText={selected.text} title={selected.title} onComplete={onComplete}/></div></div></div>; }
 function Paragraphs({ onComplete }) { return <div className="wrap page-pad"><PageIntro eyebrow="PARAGRAPH LIBRARY" title="Words with a little substance." description="Practise with short passages on ideas, curiosity and everyday life."/><div className="paragraph-grid">{paragraphs.map((p,i)=><article className="paragraph-card" key={p.title}><span className="passage-level">{p.level} · {i+1}</span><h3>{p.title}</h3><p>{p.text}</p><a href="#practice" onClick={e=>{e.preventDefault();document.getElementById('practice-'+i)?.scrollIntoView({behavior:'smooth'});}} className="text-button">Practise this <ArrowRight size={14}/></a></article>)}</div>{paragraphs.map((p,i)=><div className="embedded-practice" id={'practice-'+i} key={p.title}><h2>{p.title}</h2><TypingTest initialText={p.text} onComplete={onComplete}/></div>)}</div>; }
 function Challenge({ onComplete }) { return <div className="wrap page-pad"><PageIntro eyebrow="DAILY CHALLENGE" title="Show up for a minute." description="One shared passage. A small reason to come back tomorrow."/><div className="challenge-card"><div className="challenge-icon"><Flame size={24}/></div><span className="eyebrow">TODAY'S PASSAGE</span><h2>{dailyChallenge.title}</h2><p>{dailyChallenge.text}</p><TypingTest initialText={dailyChallenge.text} onComplete={onComplete}/></div></div>; }
