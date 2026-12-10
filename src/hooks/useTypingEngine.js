@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { calculateStats } from '../utils/stats';
 
 export function useTypingEngine({ text, mode, duration, wordLimit, onComplete }) {
@@ -9,42 +9,53 @@ export function useTypingEngine({ text, mode, duration, wordLimit, onComplete })
   const [elapsed, setElapsed] = useState(0);
   const startedAt = useRef(null);
   const completed = useRef(false);
-  const target = useMemo(() => text || '', [text]);
+  const typedRef = useRef('');
+  const onCompleteRef = useRef(onComplete);
+  const target = text || '';
 
-  const finish = useCallback((finalTyped = typed, seconds = elapsed) => {
+  useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
+
+  const finish = useCallback((finalTyped, seconds) => {
     if (completed.current) return;
     completed.current = true;
     setFinished(true);
     setRunning(false);
     const stats = calculateStats({ typed: finalTyped, target, elapsedSeconds: seconds });
-    onComplete?.({ ...stats, duration: Math.round(seconds), text: target, date: new Date().toISOString() });
-  }, [typed, elapsed, target, onComplete]);
+    onCompleteRef.current?.({ ...stats, duration: Math.round(seconds), text: target, date: new Date().toISOString() });
+  }, [target]);
 
   const reset = useCallback(() => {
-    setTyped(''); setRemaining(duration); setRunning(false); setFinished(false); setElapsed(0);
-    startedAt.current = null; completed.current = false;
+    typedRef.current = '';
+    startedAt.current = null;
+    completed.current = false;
+    setTyped('');
+    setRemaining(duration);
+    setRunning(false);
+    setFinished(false);
+    setElapsed(0);
   }, [duration]);
 
   useEffect(() => {
-    if (!running || finished) return;
+    if (!running || finished) return undefined;
     const timer = window.setInterval(() => {
       const seconds = (Date.now() - startedAt.current) / 1000;
       setElapsed(seconds);
       if (mode === 'time') {
         const left = Math.max(0, duration - Math.floor(seconds));
         setRemaining(left);
-        if (left <= 0) finish(typed, duration);
+        if (left <= 0) finish(typedRef.current, duration);
       }
     }, 100);
     return () => window.clearInterval(timer);
-  }, [running, finished, duration, mode, typed, finish]);
+  }, [running, finished, duration, mode, finish]);
 
   const handleChange = useCallback((value) => {
-    if (finished) return;
+    if (completed.current || value.length > target.length) return;
     if (!running && value.length) {
       startedAt.current = Date.now();
       setRunning(true);
     }
+    typedRef.current = value;
     setTyped(value);
     const seconds = startedAt.current ? (Date.now() - startedAt.current) / 1000 : 0;
     if (mode === 'words' && value.trim().split(/\\s+/).filter(Boolean).length >= wordLimit && value.endsWith(' ')) {
@@ -52,7 +63,7 @@ export function useTypingEngine({ text, mode, duration, wordLimit, onComplete })
     } else if (value.length >= target.length) {
       finish(value, Math.max(seconds, 0.1));
     }
-  }, [finished, running, mode, wordLimit, target.length, finish]);
+  }, [running, mode, wordLimit, target.length, finish]);
 
   const stats = calculateStats({ typed, target, elapsedSeconds: elapsed });
   return { typed, setTyped: handleChange, remaining, running, finished, elapsed, stats, reset };
