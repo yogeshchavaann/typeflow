@@ -8,10 +8,10 @@ export default function TypingTest({ initialText, onComplete, title = 'Typing te
   const [wordLimit, setWordLimit] = useState(25);
   const [custom, setCustom] = useState('');
   const [customOpen, setCustomOpen] = useState(false);
-  const [seed, setSeed] = useState(0);\n  const [testResult, setTestResult] = useState(null);
+  const [seed, setSeed] = useState(0);
   const inputRef = useRef(null);
   const text = useMemo(() => custom.trim() || initialText, [custom, initialText, seed]);
-  const engine = useTypingEngine({ text, mode, duration, wordLimit, onComplete: (result) => { setTestResult(result); onComplete?.(result); } });
+  const engine = useTypingEngine({ text, mode, duration, wordLimit, onComplete });
   const { typed, setTyped, remaining, running, finished, elapsed, stats, reset } = engine;
 
   useEffect(() => { reset(); }, [seed, text, mode, duration, wordLimit]); // eslint-disable-line
@@ -21,7 +21,7 @@ export default function TypingTest({ initialText, onComplete, title = 'Typing te
     return () => window.removeEventListener('keydown', focus);
   }, []);
 
-  const restart = () => { setTestResult(null); reset(); setSeed(s => s + 1); inputRef.current?.focus(); };
+  const restart = () => { reset(); setSeed(s => s + 1); inputRef.current?.focus(); };
   const typedChars = [...typed];
   const chars = [...text];
   const liveWpm = Math.round((stats.correct / 5) / (Math.max(elapsed, 1) / 60));
