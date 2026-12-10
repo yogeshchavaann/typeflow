@@ -58,6 +58,7 @@ export function useTypingEngine({ text, mode, duration, wordLimit, onComplete })
     typedRef.current = value;
     setTyped(value);
     const seconds = startedAt.current ? (Date.now() - startedAt.current) / 1000 : 0;
+    setElapsed(seconds);
     if (mode === 'words' && value.trim().split(/\\s+/).filter(Boolean).length >= wordLimit && value.endsWith(' ')) {
       finish(value, Math.max(seconds, 0.1));
     } else if (value.length >= target.length) {
