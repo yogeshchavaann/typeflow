@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw, Keyboard, ArrowRight } from 'lucide-react';
 import { useTypingEngine } from '../hooks/useTypingEngine';
 
-export default function TypingTest({ initialText, onComplete, title = 'Typing test' }) {
+export default function TypingTest({ initialText, onComplete, title = 'Typing test', unlimited = false }) {
   const [mode, setMode] = useState('time');
   const [duration, setDuration] = useState(30);
   const [wordLimit, setWordLimit] = useState(25);
@@ -11,7 +11,8 @@ export default function TypingTest({ initialText, onComplete, title = 'Typing te
   const [seed, setSeed] = useState(0);
   const inputRef = useRef(null);
   const text = useMemo(() => custom.trim() || initialText, [custom, initialText, seed]);
-  const engine = useTypingEngine({ text, mode, duration, wordLimit, onComplete });
+  const activeMode = unlimited ? 'flow' : mode;
+  const engine = useTypingEngine({ text, mode: activeMode, duration, wordLimit, onComplete });
   const { typed, setTyped, remaining, running, finished, elapsed, stats, reset } = engine;
 
   useEffect(() => { reset(); }, [seed, text, mode, duration, wordLimit]); // eslint-disable-line
@@ -28,7 +29,7 @@ export default function TypingTest({ initialText, onComplete, title = 'Typing te
 
   return <section className="test-shell">
     <div className="test-topline"><span className="eyebrow">{title}</span><span className="live-indicator">{running ? '● LIVE' : finished ? 'COMPLETE' : 'READY'}</span></div>
-    <div className="mode-toolbar">
+    {!unlimited && <div className="mode-toolbar">
       <div className="segmented">
         <button className={mode === 'time' ? 'selected' : ''} onClick={() => setMode('time')}>time</button>
         <button className={mode === 'words' ? 'selected' : ''} onClick={() => setMode('words')}>words</button>
@@ -39,9 +40,9 @@ export default function TypingTest({ initialText, onComplete, title = 'Typing te
         )}
       </div>
       <button className="icon-button" title="Restart test" onClick={restart}><RotateCcw size={16}/></button>
-    </div>
+    </div>}
     <div className="test-metrics">
-      <div><strong>{mode === 'time' ? remaining : Math.max(0, wordLimit - typed.trim().split(/\\s+/).filter(Boolean).length)}</strong><span>{mode === 'time' ? 'seconds' : 'words left'}</span></div>
+      <div><strong>{unlimited ? Math.floor(elapsed / 60) + ':' + String(Math.floor(elapsed % 60)).padStart(2, '0') : mode === 'time' ? remaining : Math.max(0, wordLimit - typed.trim().split(/\\s+/).filter(Boolean).length)}</strong><span>{unlimited ? 'elapsed' : mode === 'time' ? 'seconds' : 'words left'}</span></div>
       <div><strong>{liveWpm}</strong><span>live wpm</span></div>
       <div><strong>{stats.accuracy}%</strong><span>accuracy</span></div>
       <div><strong>{stats.errors}</strong><span>errors</span></div>
@@ -63,6 +64,6 @@ export default function TypingTest({ initialText, onComplete, title = 'Typing te
       <button className="button button-dark" onClick={restart}>Try again <RotateCcw size={15}/></button>
     </div> : <div className="test-bottom"><span>tab + enter to restart</span><button className="text-button" onClick={() => setCustomOpen(v => !v)}>Custom text <ArrowRight size={14}/></button></div>}
     {customOpen && <div className="custom-box"><textarea placeholder="Paste or write your own practice text..." value={custom} onChange={e => setCustom(e.target.value)} /><button className="button button-dark" onClick={restart}>Use this text</button></div>}
-    <div className="test-note">Tip: accuracy first. Speed follows.</div>
+    <div className="test-note">{unlimited ? 'No timer. Finish the paragraph at your own pace.' : 'Tip: accuracy first. Speed follows.'}</div>
   </section>;
 }
